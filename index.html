@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d48">
+    <meta name="description" content="A student-made FHSU resource finder and private next-step list.">
+    <title>Tiger Steps | FHSU Student Resource Finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts/storage.js" defer></script>
+    <script src="scripts/directory.js" defer></script>
+    <script src="scripts/tasks.js" defer></script>
+    <script src="placeholderResources/resources.js" defer></script>
+    <script src="scripts/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to resources</a>
+    <header class="site-header d-flex align-items-center">
+      <a class="brand d-inline-flex align-items-center gap-2" href="#" aria-label="Tiger Steps home">
+        <span class="brand-mark" aria-hidden="true">TS</span>
+        <span class="brand-name">tiger<span>steps</span></span>
+      </a>
+      <nav class="site-nav d-flex align-items-center ms-auto" aria-label="Main navigation">
+        <a href="#directory">Find support</a>
+        <a href="#action-list">My next steps</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="container-xxl">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> A starting point, not a judgment</p>
+          <h1 id="page-title">You don’t have to figure it out <em>all at once.</em></h1>
+          <p class="hero-intro">Find a place to start, then save one small next step for later.</p>
+          <a class="hero-link" href="#directory">Explore FHSU resources <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="context-panel" aria-labelledby="context-heading">
+        <div class="context-heading">
+          <p class="eyebrow">Why a clear starting point matters</p>
+          <h2 id="context-heading">Support is easier to use when it’s easier to find.</h2>
+        </div>
+        <div class="stat-grid" aria-label="Hope Center survey findings">
+          <div class="stat"><strong>59%</strong><span>Reported food or housing insecurity</span></div>
+          <div class="stat"><strong>65%</strong><span>Lacked awareness of available supports</span></div>
+          <div class="stat"><strong>48%</strong><span>Of students with a basic-needs challenge had not used surveyed campus supports</span></div>
+        </div>
+        <p class="stat-source">Hope Center 2023–24 survey: 74,350 students at 91 participating institutions in 16 states. These are survey findings—not estimates for FHSU. <a href="https://hope.temple.edu/research/hope-center-basic-needs-survey/2023-2024-student-basic-needs-survey-report" target="_blank" rel="noopener noreferrer">Read the report</a>.</p>
+      </section>
+
+      <div id="app-notice" class="app-notice alert alert-warning" role="status" aria-live="polite" hidden></div>
+
+      <div class="workspace row g-4">
+        <section class="directory-section col-12 col-md-7" id="directory" aria-labelledby="directory-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Browse FHSU support</p>
+              <h2 id="directory-heading">Find a resource</h2>
+            </div>
+            <span class="resource-total" id="resource-total"></span>
+          </div>
+
+          <div class="filters row g-2 align-items-end" aria-label="Search and filter resources">
+            <label class="form-label search-label col-12 col-lg-6" for="resource-search">Search by name or what you need
+              <span class="search-field">
+                <span aria-hidden="true">⌕</span>
+                <input class="form-control" id="resource-search" type="search" placeholder="Try “tutoring” or “food”" autocomplete="off">
+              </span>
+            </label>
+            <label class="form-label col-6 col-lg-3" for="category-filter">Category
+              <select class="form-select" id="category-filter">
+                <option value="">All categories</option>
+              </select>
+            </label>
+            <label class="form-label col-6 col-lg-3" for="availability-filter">Available
+              <select class="form-select" id="availability-filter">
+                <option value="">Any format</option>
+                <option value="on-campus">On campus</option>
+                <option value="online">Online</option>
+                <option value="both">On campus &amp; online</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="directory-tools">
+            <button class="btn btn-link btn-sm text-button" id="clear-filters" type="button">Clear filters</button>
+            <button class="btn btn-outline-danger btn-sm saved-toggle" id="saved-toggle" type="button" aria-pressed="false">
+              <span aria-hidden="true">♡</span> Saved <span id="saved-count">0</span>
+            </button>
+            <label class="form-label sort-control" for="sort-filter">Sort
+              <select class="form-select" id="sort-filter">
+                <option value="recommended">Recommended</option>
+                <option value="alphabetical">A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="resource-list" class="resource-grid row row-cols-1 row-cols-xl-2 g-3" aria-live="polite"></div>
+          <p id="empty-results" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <strong>No resources match those choices.</strong>
+            <span>Try a different search or clear the filters to see all resources.</span>
+          </p>
+          <p class="directory-footnote">Resource details can change. Visit the official FHSU page or contact the office to confirm current hours, availability, and requirements.</p>
+        </section>
+
+        <aside class="action-section col-12 col-md-5" id="action-list" aria-labelledby="action-heading">
+          <div class="action-header">
+            <p class="eyebrow">One step at a time</p>
+            <h2 id="action-heading">My next steps</h2>
+            <p>Keep a small reminder for yourself. Your list stays in this browser.</p>
+          </div>
+
+          <form id="task-form" novalidate>
+            <input id="task-id" type="hidden">
+            <div class="form-field">
+              <label class="form-label" for="task-title">What would you like to do? <span aria-hidden="true">*</span></label>
+              <input class="form-control" id="task-title" name="title" type="text" maxlength="100" placeholder="e.g. Email a tutor" required aria-describedby="task-title-error">
+              <span class="field-error" id="task-title-error" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="task-resource">Connect to a resource <span class="optional">(optional)</span></label>
+              <select class="form-select" id="task-resource" name="resource">
+                <option value="">No resource selected</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="task-due">Due date <span class="optional">(optional)</span></label>
+              <input class="form-control" id="task-due" name="due" type="date">
+            </div>
+            <div class="form-actions d-flex align-items-center gap-3">
+              <button class="btn btn-danger primary-button" id="task-submit" type="submit"><span aria-hidden="true">＋</span> Add next step</button>
+              <button class="btn btn-link btn-sm text-button cancel-edit" id="cancel-edit" type="button" hidden>Cancel edit</button>
+            </div>
+            <p class="privacy-hint">Keep reminders general—don’t include private or sensitive details.</p>
+          </form>
+
+          <div class="task-group">
+            <div class="task-group-heading d-flex align-items-center justify-content-between">
+              <h3>Up next</h3>
+              <span class="count-pill" id="open-count">0</span>
+            </div>
+            <ul id="open-tasks" class="task-list"></ul>
+            <p class="task-empty" id="open-empty">Your list is clear. Add a next step when you’re ready.</p>
+          </div>
+          <div class="task-group completed-group">
+            <div class="task-group-heading d-flex align-items-center justify-content-between">
+              <h3>Completed</h3>
+              <span class="count-pill" id="completed-count">0</span>
+            </div>
+            <ul id="completed-tasks" class="task-list"></ul>
+            <p class="task-empty" id="completed-empty">Finished steps will show up here.</p>
+          </div>
+          <p class="storage-note"><span aria-hidden="true">▣</span> Stored only in this browser. No account or server.</p>
+        </aside>
+      </div>
+
+      <section class="support-note d-flex align-items-center gap-3" aria-label="Important information">
+        <span class="support-mark" aria-hidden="true">✳</span>
+        <p><strong>You’re in charge of what happens next.</strong> This directory doesn’t assess needs or determine eligibility. If you’re unsure whether a resource fits, ask the office directly using its official page.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer d-flex align-items-center justify-content-between">
+      <a class="brand footer-brand d-inline-flex align-items-center gap-2" href="#" aria-label="Tiger Steps home">
+        <span class="brand-mark" aria-hidden="true">TS</span>
+        <span class="brand-name">tiger<span>steps</span></span>
+      </a>
+      <a href="#main-content">Back to top ↑</a>
+    </footer>
+  </body>
+</html>
